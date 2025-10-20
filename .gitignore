@@ -70,6 +70,22 @@ models/
 *.h5
 *.onnx
 
+# Media Files
+*.wav
+*.mp4
+*.mp3
+*.avi
+*.mov
+
+# Vector Database Files
+*.bin
+local_vector_index/
+test_index/
+embeddings_output/
+video_audio_segments/
+video_audio_results/
+extracted_audio/
+
 # Jupyter Notebooks
 .ipynb_checkpoints/
 *.ipynb
