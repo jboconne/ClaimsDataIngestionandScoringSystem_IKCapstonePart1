@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Claims Processing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e1e5e9;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+
+        .status-panel {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .status-value {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .status-good {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e1e5e9;
+        }
+
+        .tab {
+            background: none;
+            border: none;
+            padding: 15px 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 500;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #495057;
+            border-bottom-color: #667eea;
+        }
+
+        .tab:hover {
+            color: #495057;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .upload-section {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .upload-section:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-input {
+            display: none;
+        }
+
+        .upload-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .upload-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .result-header {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .result-content {
+            color: #6c757d;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .json-display {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .agent-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .agent-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .agent-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .agent-description {
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+
+        .workflow-diagram {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .workflow-step {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin: 5px;
+            font-weight: 500;
+        }
+
+        .workflow-arrow {
+            font-size: 1.5em;
+            color: #6c757d;
+            margin: 0 10px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Agentic Claims Processing System</h1>
+            <p>Advanced AI-powered claims processing with LangChain, LangGraph, and MCP integration</p>
+        </div>
+
+        <div class="status-panel">
+            <h3 style="margin-bottom: 15px; color: #495057;">System Status</h3>
+            <div id="systemStatus">
+                <div class="status-item">
+                    <span class="status-label">System Status</span>
+                    <span class="status-value status-warning">Checking...</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Agents Available</span>
+                    <span class="status-value status-warning">Checking...</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">MCP Servers</span>
+                    <span class="status-value status-warning">Checking...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('upload')">📁 File Processing</button>
+            <button class="tab" onclick="showTab('search')">🔍 Search</button>
+            <button class="tab" onclick="showTab('agents')">🤖 AI Agents</button>
+            <button class="tab" onclick="showTab('workflow')">⚡ Workflow</button>
+        </div>
+
+        <!-- File Processing Tab -->
+        <div id="upload" class="tab-content active">
+            <div class="upload-section">
+                <h3 style="margin-bottom: 20px; color: #495057;">Upload Claims Documents</h3>
+                <p style="margin-bottom: 20px; color: #6c757d;">
+                    Upload PDF, text, or image files for AI-powered claims processing
+                </p>
+                <input type="file" id="fileInput" class="upload-input" multiple 
+                       accept=".pdf,.txt,.doc,.docx,.jpg,.jpeg,.png">
+                <button class="upload-button" onclick="document.getElementById('fileInput').click()">
+                    Choose Files
+                </button>
+                <button class="upload-button" onclick="processFiles()" id="processBtn" disabled>
+                    Process Files
+                </button>
+                <div id="fileList" style="margin-top: 20px;"></div>
+            </div>
+
+            <div id="uploadResults" class="results-section" style="display: none;">
+                <h4>Processing Results</h4>
+                <div id="uploadResultsContent"></div>
+            </div>
+        </div>
+
+        <!-- Search Tab -->
+        <div id="search" class="tab-content">
+            <div class="form-group">
+                <label class="form-label">Search Claims Data</label>
+                <input type="text" id="searchQuery" class="form-input" 
+                       placeholder="Enter search query (e.g., 'property damage', 'liability claim')">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Number of Results</label>
+                <input type="number" id="searchLimit" class="form-input" value="10" min="1" max="50">
+            </div>
+            <button class="btn" onclick="performSearch()">Search</button>
+
+            <div id="searchResults" class="results-section" style="display: none;">
+                <h4>Search Results</h4>
+                <div id="searchResultsContent"></div>
+            </div>
+        </div>
+
+        <!-- AI Agents Tab -->
+        <div id="agents" class="tab-content">
+            <div class="grid-2">
+                <div class="agent-card">
+                    <div class="agent-title">🔍 Policy Agent</div>
+                    <div class="agent-description">Retrieves policy information from P&C data sources</div>
+                    <div class="form-group">
+                        <input type="text" id="policyQuery" class="form-input" 
+                               placeholder="Search for policies...">
+                    </div>
+                    <button class="btn" onclick="searchPolicies()">Search Policies</button>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-title">📋 Claims Agent</div>
+                    <div class="agent-description">Analyzes claims with fraud detection and loss estimation</div>
+                    <div class="form-group">
+                        <textarea id="claimInfo" class="form-input form-textarea" 
+                                  placeholder="Enter claim information..."></textarea>
+                    </div>
+                    <button class="btn" onclick="analyzeClaim()">Analyze Claim</button>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-title">⚖️ Underwriting Agent</div>
+                    <div class="agent-description">Provides risk assessment and settlement analysis</div>
+                    <div class="form-group">
+                        <textarea id="underwritingData" class="form-input form-textarea" 
+                                  placeholder="Enter underwriting data..."></textarea>
+                    </div>
+                    <button class="btn" onclick="performUnderwriting()">Assess Risk</button>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-title">🔄 Workflow Coordinator</div>
+                    <div class="agent-description">Orchestrates all agents using LangGraph</div>
+                    <div class="form-group">
+                        <input type="text" id="workflowFiles" class="form-input" 
+                               placeholder="File paths (comma-separated)">
+                    </div>
+                    <button class="btn" onclick="runWorkflow()">Execute Workflow</button>
+                </div>
+            </div>
+
+            <div id="agentResults" class="results-section" style="display: none;">
+                <h4>Agent Results</h4>
+                <div id="agentResultsContent"></div>
+            </div>
+        </div>
+
+        <!-- Workflow Tab -->
+        <div id="workflow" class="tab-content">
+            <div class="alert alert-info">
+                <strong>Agentic Processing Workflow:</strong> This system uses LangGraph to coordinate multiple AI agents
+                for comprehensive claims processing.
+            </div>
+
+            <div class="workflow-diagram">
+                <div class="workflow-step">Extract Claims</div>
+                <span class="workflow-arrow">→</span>
+                <div class="workflow-step">Retrieve Policies</div>
+                <span class="workflow-arrow">→</span>
+                <div class="workflow-step">Process Claims</div>
+                <span class="workflow-arrow">→</span>
+                <div class="workflow-step">Underwriting Analysis</div>
+                <span class="workflow-arrow">→</span>
+                <div class="workflow-step">Final Review</div>
+            </div>
+
+            <h4>Available Files for Processing</h4>
+            <div id="availableFiles">Loading...</div>
+
+            <div style="margin-top: 20px;">
+                <button class="btn" onclick="refreshFiles()">Refresh File List</button>
+                <button class="btn" onclick="processSelectedFiles()" id="processSelectedBtn" disabled>
+                    Process Selected Files
+                </button>
+            </div>
+
+            <div id="workflowResults" class="results-section" style="display: none;">
+                <h4>Workflow Results</h4>
+                <div id="workflowResultsContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFiles = [];
+        let availableFilesList = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSystemStatus();
+            loadAvailableFiles();
+            
+            // Set up file input change handler
+            document.getElementById('fileInput').addEventListener('change', function(e) {
+                const files = Array.from(e.target.files);
+                selectedFiles = files;
+                updateFileList();
+                document.getElementById('processBtn').disabled = files.length === 0;
+            });
+        });
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const status = await response.json();
+                
+                updateStatusDisplay(status);
+            } catch (error) {
+                console.error('Error checking status:', error);
+                updateStatusDisplay({ error: 'Failed to check status' });
+            }
+        }
+
+        function updateStatusDisplay(status) {
+            const statusDiv = document.getElementById('systemStatus');
+            
+            if (status.error) {
+                statusDiv.innerHTML = `
+                    <div class="status-item">
+                        <span class="status-label">System Status</span>
+                        <span class="status-value status-error">Error</span>
+                    </div>
+                `;
+                return;
+            }
+
+            const agentsStatus = status.agents_available ? 'Available' : 'Not Available';
+            const agentsClass = status.agents_available ? 'status-good' : 'status-error';
+            
+            const mcpStatus = status.mcp_client_available ? 'Connected' : 'Disconnected';
+            const mcpClass = status.mcp_client_available ? 'status-good' : 'status-error';
+
+            statusDiv.innerHTML = `
+                <div class="status-item">
+                    <span class="status-label">System Status</span>
+                    <span class="status-value status-good">Online</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Agents Available</span>
+                    <span class="status-value ${agentsClass}">${agentsStatus}</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">MCP Servers</span>
+                    <span class="status-value ${mcpClass}">${mcpStatus}</span>
+                </div>
+            `;
+        }
+
+        function updateFileList() {
+            const fileListDiv = document.getElementById('fileList');
+            if (selectedFiles.length === 0) {
+                fileListDiv.innerHTML = '';
+                return;
+            }
+
+            const fileItems = selectedFiles.map(file => 
+                `<div style="margin: 5px 0; padding: 5px; background: white; border-radius: 5px;">
+                    📄 ${file.name} (${formatFileSize(file.size)})
+                </div>`
+            ).join('');
+
+            fileListDiv.innerHTML = `
+                <h4 style="margin-bottom: 10px;">Selected Files:</h4>
+                ${fileItems}
+            `;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        async function processFiles() {
+            if (selectedFiles.length === 0) return;
+
+            const formData = new FormData();
+            selectedFiles.forEach(file => {
+                formData.append('files', file);
+            });
+
+            showLoading('processBtn');
+            
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                showResults('uploadResults', 'uploadResultsContent', result);
+            } catch (error) {
+                showResults('uploadResults', 'uploadResultsContent', { error: error.message });
+            } finally {
+                hideLoading('processBtn');
+            }
+        }
+
+        async function performSearch() {
+            const query = document.getElementById('searchQuery').value.trim();
+            if (!query) return;
+
+            const limit = parseInt(document.getElementById('searchLimit').value) || 10;
+
+            try {
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, top_k: limit })
+                });
+
+                const result = await response.json();
+                showResults('searchResults', 'searchResultsContent', result);
+            } catch (error) {
+                showResults('searchResults', 'searchResultsContent', { error: error.message });
+            }
+        }
+
+        async function searchPolicies() {
+            const query = document.getElementById('policyQuery').value.trim();
+            if (!query) return;
+
+            try {
+                const response = await fetch('/api/agents/policy/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+
+                const result = await response.json();
+                showResults('agentResults', 'agentResultsContent', result);
+            } catch (error) {
+                showResults('agentResults', 'agentResultsContent', { error: error.message });
+            }
+        }
+
+        async function analyzeClaim() {
+            const claimInfo = document.getElementById('claimInfo').value.trim();
+            if (!claimInfo) return;
+
+            // Parse claim info as JSON or use as text
+            let claimData;
+            try {
+                claimData = JSON.parse(claimInfo);
+            } catch {
+                claimData = { description: claimInfo };
+            }
+
+            try {
+                const response = await fetch('/api/agents/claims/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ claim_info: claimData })
+                });
+
+                const result = await response.json();
+                showResults('agentResults', 'agentResultsContent', result);
+            } catch (error) {
+                showResults('agentResults', 'agentResultsContent', { error: error.message });
+            }
+        }
+
+        async function performUnderwriting() {
+            const data = document.getElementById('underwritingData').value.trim();
+            if (!data) return;
+
+            let analysisData;
+            try {
+                analysisData = JSON.parse(data);
+            } catch {
+                analysisData = { description: data };
+            }
+
+            try {
+                const response = await fetch('/api/agents/underwriting/assess', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ analysis_data: analysisData })
+                });
+
+                const result = await response.json();
+                showResults('agentResults', 'agentResultsContent', result);
+            } catch (error) {
+                showResults('agentResults', 'agentResultsContent', { error: error.message });
+            }
+        }
+
+        async function runWorkflow() {
+            const filePaths = document.getElementById('workflowFiles').value.trim();
+            if (!filePaths) return;
+
+            const filePathsArray = filePaths.split(',').map(p => p.trim()).filter(p => p);
+
+            try {
+                const response = await fetch('/api/workflow/process', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ file_paths: filePathsArray })
+                });
+
+                const result = await response.json();
+                showResults('agentResults', 'agentResultsContent', result);
+            } catch (error) {
+                showResults('agentResults', 'agentResultsContent', { error: error.message });
+            }
+        }
+
+        async function loadAvailableFiles() {
+            try {
+                const response = await fetch('/api/files');
+                const result = await response.json();
+                
+                availableFilesList = result.files || [];
+                updateAvailableFilesDisplay();
+            } catch (error) {
+                document.getElementById('availableFiles').innerHTML = 
+                    '<div class="alert alert-error">Error loading files: ' + error.message + '</div>';
+            }
+        }
+
+        function updateAvailableFilesDisplay() {
+            const filesDiv = document.getElementById('availableFiles');
+            
+            if (availableFilesList.length === 0) {
+                filesDiv.innerHTML = '<div class="alert alert-info">No files available for processing.</div>';
+                return;
+            }
+
+            const fileItems = availableFilesList.map((file, index) => `
+                <div style="display: flex; align-items: center; padding: 10px; background: white; margin: 5px 0; border-radius: 5px; border: 1px solid #dee2e6;">
+                    <input type="checkbox" id="file_${index}" value="${file.path}" style="margin-right: 10px;">
+                    <label for="file_${index}" style="flex-grow: 1; cursor: pointer;">
+                        📄 ${file.name} (${formatFileSize(file.size)})
+                        <div style="font-size: 0.9em; color: #6c757d;">Modified: ${new Date(file.modified).toLocaleString()}</div>
+                    </label>
+                </div>
+            `).join('');
+
+            filesDiv.innerHTML = fileItems;
+
+            // Add event listeners to checkboxes
+            availableFilesList.forEach((file, index) => {
+                document.getElementById(`file_${index}`).addEventListener('change', updateSelectedFilesCount);
+            });
+        }
+
+        function updateSelectedFilesCount() {
+            const checkedBoxes = document.querySelectorAll('#availableFiles input[type="checkbox"]:checked');
+            document.getElementById('processSelectedBtn').disabled = checkedBoxes.length === 0;
+        }
+
+        async function processSelectedFiles() {
+            const checkedBoxes = document.querySelectorAll('#availableFiles input[type="checkbox"]:checked');
+            const selectedPaths = Array.from(checkedBoxes).map(cb => cb.value);
+
+            if (selectedPaths.length === 0) return;
+
+            try {
+                const response = await fetch('/api/workflow/process', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ file_paths: selectedPaths })
+                });
+
+                const result = await response.json();
+                showResults('workflowResults', 'workflowResultsContent', result);
+            } catch (error) {
+                showResults('workflowResults', 'workflowResultsContent', { error: error.message });
+            }
+        }
+
+        function refreshFiles() {
+            loadAvailableFiles();
+        }
+
+        function showResults(containerId, contentId, result) {
+            const container = document.getElementById(containerId);
+            const content = document.getElementById(contentId);
+            
+            container.style.display = 'block';
+            content.innerHTML = `<div class="json-display">${JSON.stringify(result, null, 2)}</div>`;
+            
+            // Scroll to results
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showLoading(buttonId) {
+            const button = document.getElementById(buttonId);
+            button.innerHTML = '<span class="loading"></span> Processing...';
+            button.disabled = true;
+        }
+
+        function hideLoading(buttonId) {
+            const button = document.getElementById(buttonId);
+            button.innerHTML = 'Process Files';
+            button.disabled = false;
+        }
+
+        // Auto-refresh status every 30 seconds
+        setInterval(checkSystemStatus, 30000);
+    </script>
+</body>
+</html>

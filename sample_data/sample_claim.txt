@@ -1,0 +1,16 @@
+
+        CLAIM REPORT
+        
+        Policy Number: CPP-123456789
+        Insured: Acme Manufacturing Corp
+        Date of Loss: 2024-12-01
+        Type of Loss: Property Damage - Fire
+        
+        Description:
+        Fire occurred in warehouse building at 123 Industrial Drive.
+        Damage to building structure and contents estimated at $50,000.
+        No injuries reported. Fire department responded promptly.
+        
+        Claimant: John Smith, Operations Manager
+        Contact: john.smith@acme.com
+        
